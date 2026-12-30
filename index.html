@@ -179,9 +179,10 @@ function validateLead({ name, email, details }) {
   return errors;
 }
 
-function readLeads(storage) {
+// Takes a getter because reading localStorage itself throws when the browser blocks storage.
+function readLeads(getStorage) {
   try {
-    const leads = JSON.parse(storage.getItem(LEADS_KEY));
+    const leads = JSON.parse(getStorage().getItem(LEADS_KEY));
     return Array.isArray(leads) ? leads : [];
   } catch {
     return [];
@@ -247,8 +248,8 @@ loadRate("default");
 
 // Requests
 function renderLeads() {
-  const leads = readLeads(localStorage);
-  byId("leads").replaceChildren(...leads.toReversed().map((lead) => {
+  const leads = readLeads(() => localStorage).reverse();
+  byId("leads").replaceChildren(...leads.map((lead) => {
     const item = document.createElement("li");
     const name = document.createElement("b");
     const email = document.createElement("bdi");
@@ -283,7 +284,7 @@ byId("lead-form").addEventListener("submit", (event) => {
   }
 
   try {
-    localStorage.setItem(LEADS_KEY, JSON.stringify([...readLeads(localStorage), lead]));
+    localStorage.setItem(LEADS_KEY, JSON.stringify([...readLeads(() => localStorage), lead]));
   } catch {
     setStatus(byId("form-status"), "הדפדפן לא אפשר לשמור את הפנייה. בדקו שהאחסון המקומי מופעל ונסו שוב.", true);
     return;

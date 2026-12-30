@@ -8,7 +8,7 @@ vm.runInThisContext(html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1]);
 const { validateLead, readLeads, fetchRate, formatIls } = globalThis;
 
 const lead = { name: "Dana", email: "dana@example.com", details: "Help" };
-const storage = (value) => ({ getItem: () => value });
+const storage = (value) => () => ({ getItem: () => value });
 const reply = (body, status = 200) => async () => new Response(JSON.stringify(body), { status });
 
 test("validateLead accepts a complete request", () => {
@@ -31,6 +31,10 @@ test("readLeads returns the stored list", () => {
 
 test("readLeads returns an empty list for missing or damaged data", () => {
   for (const value of [null, "", "{broken", "{}", "5"]) assert.deepEqual(readLeads(storage(value)), []);
+});
+
+test("readLeads returns an empty list when storage is blocked", () => {
+  assert.deepEqual(readLeads(() => { throw new Error("blocked"); }), []);
 });
 
 test("fetchRate returns the ILS rate and update time", async () => {
