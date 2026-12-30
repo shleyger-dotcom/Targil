@@ -1,0 +1,5 @@
+# Course assignment page is not ours to publish; only index.html is the site
+/*.html
+!/index.html
+.env
+__pycache__/
